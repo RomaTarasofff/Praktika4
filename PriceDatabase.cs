@@ -7,7 +7,7 @@ public sealed class PriceDatabase(IConfiguration config, IWebHostEnvironment hos
     public static readonly Store[] Stores =
     [
         new(1, "Rocky Shop", "rocky-shop.ru", "/ekipirovka-dlya-edinoborstv/"),
-        new(2, "Идеальный турник", "idealturnik.ru", "/tolyatti/product/")
+        new(2, "Идеальный турник", "idealturnik.ru", "/product/")
     ];
 
     private string DatabasePath => Path.GetFullPath(config["Database:Path"] ?? "App_Data/prices.db", host.ContentRootPath);
@@ -80,8 +80,8 @@ public sealed class PriceDatabase(IConfiguration config, IWebHostEnvironment hos
             INSERT OR IGNORE INTO sources(product_id, store_id, url) VALUES
             (1, 1, 'https://rocky-shop.ru/ekipirovka-dlya-edinoborstv/kimono-dlya-dzyudo-junior-9546.html'),
             (2, 1, 'https://rocky-shop.ru/ekipirovka-dlya-edinoborstv/kimono-dlya-dzyudo-junior-9543.html'),
-            (1, 2, 'https://idealturnik.ru/tolyatti/product/kimono-dzyudo-green-hill-junior-art-jsc-10226-1-r1-140-kurtka-100-khlopok-350-g-m2-bryuki-65-kh/'),
-            (2, 2, 'https://idealturnik.ru/tolyatti/product/kimono-dzyudo-green-hill-junior-art-jsc-10226-2-r2-150-kurtka-100-khlopok-350-g-m2-bryuki-65-kh/');
+            (1, 2, 'https://idealturnik.ru/product/kimono-dzyudo-green-hill-junior-art-jsc-10226-1-r1-140-kurtka-100-khlopok-350-g-m2-bryuki-65-kh/'),
+            (2, 2, 'https://idealturnik.ru/product/kimono-dzyudo-green-hill-junior-art-jsc-10226-2-r2-150-kurtka-100-khlopok-350-g-m2-bryuki-65-kh/');
             """);
         seed.Transaction = tx;
         seed.ExecuteNonQuery();

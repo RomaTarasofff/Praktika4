@@ -1,0 +1,27 @@
+name: Check project
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Praktika4.csproj
+      - run: dotnet run --project checks/Checks.csproj
+      - name: Check catalogue and journal pages
+        run: |
+          dotnet run --project Praktika4.csproj --no-build > /tmp/praktika4.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5184/ -o /tmp/catalog.html
+          grep -q 'JSJ-10226-2' /tmp/catalog.html
+          curl -fsS http://127.0.0.1:5184/Journal -o /tmp/journal.html
+          grep -q 'Журнал сбора' /tmp/journal.html
+

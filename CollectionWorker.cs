@@ -66,7 +66,7 @@ public sealed class CollectionWorker(PriceDatabase database, PriceReader reader,
                     price = await reader.ReadAsync(source, token);
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested &&
-                                           ex is HttpRequestException or IOException or OperationCanceledException)
+                                           ex is HttpRequestException or InvalidDataException or IOException or OperationCanceledException)
                 {
                     error = ex switch
                     {
