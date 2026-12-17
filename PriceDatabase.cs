@@ -4,6 +4,8 @@ namespace Praktika4;
 
 public sealed class PriceDatabase(IConfiguration config, IWebHostEnvironment host)
 {
+    static PriceDatabase() => SQLitePCL.Batteries_V2.Init();
+
     public static readonly Store[] Stores =
     [
         new(1, "Rocky Shop", "rocky-shop.ru", "/ekipirovka-dlya-edinoborstv/"),
