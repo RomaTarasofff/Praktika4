@@ -1,0 +1,15 @@
+{
+  "name": "Praktika4",
+  "image": "mcr.microsoft.com/dotnet/sdk:10.0-noble",
+  "forwardPorts": [5184],
+  "portsAttributes": {
+    "5184": {
+      "label": "Мониторинг цен",
+      "onAutoForward": "notify"
+    }
+  },
+  "remoteEnv": {
+    "AllowedHosts": "localhost;127.0.0.1;*.app.github.dev"
+  },
+  "postCreateCommand": "dotnet restore Praktika4.csproj"
+}
