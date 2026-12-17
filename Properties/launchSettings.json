@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Praktika4": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://127.0.0.1:5184",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}
