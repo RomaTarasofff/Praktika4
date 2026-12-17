@@ -1,5 +1,113 @@
 @page
+@model Praktika4.Pages.IndexModel
 @{
-    ViewData["Title"] = "Закупки клуба";
+    ViewData["Title"] = "Сравнение цен";
 }
-<h1>Мониторинг цен на дзюдоги</h1>
+<div class="intro">
+    <div>
+        <h1>Цены на дзюдоги</h1>
+        <p>Сравнивайте предложения магазинов перед закупкой экипировки.</p>
+    </div>
+    <div class="actions">
+        <form method="post" asp-page-handler="Collect">
+            <button type="submit" disabled="@Model.IsBusy">Собрать цены</button>
+        </form>
+        @if (Model.IsBusy)
+        {
+            <a class="secondary" asp-page="/Index">Обновить</a>
+        }
+    </div>
+</div>
+
+@if (Model.Error is { } error)
+{
+    <div class="alert error" role="alert">@error</div>
+}
+else if (Model.Notice is { } notice)
+{
+    <div class="alert" role="status">@notice</div>
+}
+else if (Model.IsBusy)
+{
+    <div class="alert" role="status">Идёт сбор цен.</div>
+}
+
+<div class="dashboard">
+    <section class="catalog" aria-label="Каталог товаров">
+        @foreach (var entry in Model.Products)
+        {
+            <article class="card product">
+                <div class="product-title">
+                    <div><h2>@entry.Name</h2><p class="meta">Артикул @entry.Sku</p></div>
+                    <a class="history" asp-page="/Journal" asp-route-productId="@entry.Id">История →</a>
+                </div>
+                <div class="minimum">
+                    <span>Минимум за всё время</span>
+                    <strong>@DashboardFormat.Price(entry.Minimum?.Kopecks)</strong>
+                    <small>@(entry.Minimum is { } best ? $"{best.Store} · {DashboardFormat.Time(best.At)}" : "Пока нет замеров")</small>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Магазин</th><th>Последняя цена</th><th>Проверено</th></tr></thead>
+                        <tbody>
+                        @foreach (var offer in entry.Offers)
+                        {
+                            <tr>
+                                <td><a href="@offer.Url" target="_blank" rel="noopener noreferrer">@offer.Store ↗</a></td>
+                                <td class="numeric">@DashboardFormat.Price(offer.Latest)</td>
+                                <td class="meta">@DashboardFormat.Time(offer.Measured)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                @if (entry.Offers.Count < Model.Stores.Count)
+                {
+                    <details>
+                        <summary>Добавить магазин</summary>
+                        <form class="stack" method="post" asp-page-handler="Source">
+                            <input type="hidden" name="productId" value="@entry.Id" />
+                            <label>Магазин
+                                <select name="storeId">
+                                    @foreach (var store in Model.Stores.Where(s => entry.Offers.All(o => o.Store != s.Name)))
+                                    {
+                                        <option value="@store.Id">@store.Name</option>
+                                    }
+                                </select>
+                            </label>
+                            <label>Ссылка на карточку<input name="url" type="url" required maxlength="1000" /></label>
+                            <button type="submit" class="secondary">Добавить ссылку</button>
+                        </form>
+                    </details>
+                }
+            </article>
+        }
+    </section>
+
+    <aside class="tools" aria-label="Управление каталогом и расписанием">
+        <section class="card side">
+            <h2>Расписание</h2>
+            <form class="stack" method="post" asp-page-handler="Schedule">
+                <label class="check"><input name="enabled" type="checkbox" value="true" checked="@Model.Schedule.Enabled" /> Автоматический сбор</label>
+                <label>Интервал, минут<input name="minutes" type="number" value="@Model.Schedule.Minutes" min="1" max="10080" required /></label>
+                @if (Model.Schedule.Enabled)
+                {
+                    <p class="meta">Следующий запуск @DashboardFormat.Time(Model.Schedule.Next)</p>
+                }
+                <button type="submit" class="secondary">Сохранить расписание</button>
+            </form>
+        </section>
+
+        <section class="card side">
+            <h2>Добавить товар</h2>
+            <form class="stack" method="post" asp-page-handler="Product">
+                <label>Название и размер<input asp-for="ProductName" placeholder="Например, Green Hill Junior, 160 см" required maxlength="120" /></label>
+                <label>Артикул<input asp-for="Sku" placeholder="JSJ-10226-3" required maxlength="60" /></label>
+                <label>Rocky Shop<input asp-for="RockyUrl" type="url" placeholder="https://rocky-shop.ru/…" maxlength="1000" /></label>
+                <label>Идеальный турник<input asp-for="IdealUrl" type="url" placeholder="https://idealturnik.ru/…" maxlength="1000" /></label>
+                <p class="meta">Укажите хотя бы одну ссылку на карточку нужного размера.</p>
+                <button type="submit">Добавить товар</button>
+            </form>
+        </section>
+    </aside>
+</div>

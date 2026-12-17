@@ -1,0 +1,46 @@
+@page
+@model Praktika4.Pages.JournalModel
+@{
+    ViewData["Title"] = "Журнал сбора";
+}
+<div class="intro">
+    <div><h1>Журнал сбора</h1><p>До 250 последних замеров и ошибок по выбранным товарам.</p></div>
+    <a class="secondary" asp-page="/Index">К сравнению цен</a>
+</div>
+<section class="card product">
+    <form class="filter" method="get">
+        <label>Товар
+            <select name="productId">
+                <option value="">Все товары</option>
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.Id" selected="@(product.Id == Model.ProductId)">@product.Name</option>
+                }
+            </select>
+        </label>
+        <button class="secondary" type="submit">Показать</button>
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="empty">Записей пока нет.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="journal">
+                <thead><tr><th>Дата и время</th><th>Товар</th><th>Магазин</th><th>Цена</th><th>Запуск</th><th>Результат</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td class="meta">@DashboardFormat.Time(row.At)</td><td>@row.Product</td><td>@row.Store</td>
+                        <td class="numeric">@DashboardFormat.Price(row.Kopecks)</td>
+                        <td>@(row.Trigger == "manual" ? "Вручную" : "По расписанию")</td>
+                        <td class="@(row.Error is null ? "ok" : "failure")">@(row.Error ?? "Цена получена")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

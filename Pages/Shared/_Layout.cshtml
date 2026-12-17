@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Клуб дзюдо</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="top">
+        <nav class="wrap navigation" aria-label="Основная навигация">
+            <a class="brand" asp-page="/Index"><span class="mark" aria-hidden="true">Д</span><span>Клуб дзюдо<br /><small>Закупки экипировки</small></span></a>
+            <div class="navlinks">
+                <a asp-page="/Index" class="@(Context.Request.Path == "/" ? "current" : "")">Сравнение цен</a>
+                <a asp-page="/Journal" class="@(Context.Request.Path.StartsWithSegments("/Journal") ? "current" : "")">Журнал</a>
+            </div>
+        </nav>
+    </header>
+    <main class="wrap content">@RenderBody()</main>
+</body>
+</html>
