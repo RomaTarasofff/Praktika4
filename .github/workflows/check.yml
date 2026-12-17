@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live:
+        description: Collect prices from the public shops once
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -24,4 +29,14 @@ jobs:
           grep -q 'JSJ-10226-2' /tmp/catalog.html
           curl -fsS http://127.0.0.1:5184/Journal -o /tmp/journal.html
           grep -q 'Журнал сбора' /tmp/journal.html
+      - name: Collect live prices
+        if: github.event_name == 'workflow_dispatch' && inputs.live
+        run: |
+          export ASPNETCORE_URLS=http://127.0.0.1:5185
+          export Database__Path=/tmp/praktika4-live.db
+          dotnet bin/Debug/net10.0/Praktika4.dll > /tmp/praktika4-live.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$ASPNETCORE_URLS/" -o /dev/null
+          python3 checks/live.py
 
